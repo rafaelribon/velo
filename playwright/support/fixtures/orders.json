@@ -1,0 +1,44 @@
+{
+  "aprovado": {
+    "number": "VLO-SE4R01",
+    "status": "APROVADO",
+    "color": "Glacier Blue",
+    "wheels": "aero Wheels",
+    "customer": {
+      "name": "reererer ererer",
+      "email": "teste@teste.dev",
+      "phone": "(11) 99999-9999",
+      "cpf": "780.228.290-05"
+    },
+    "payment": "À Vista",
+    "totalPrice": "40000"
+  },
+  "reprovado": {
+    "number": "VLO-SE4R02",
+    "status": "REPROVADO",
+    "color": "Midnight Black",
+    "wheels": "sport Wheels",
+    "customer": {
+      "name": "Jose Silva",
+      "email": "teste@teste.com",
+      "phone": "(11) 99999-9999",
+      "cpf": "780.228.290-05"
+    },
+    "payment": "À Vista",
+    "totalPrice": "40000"
+  },
+  "emAnalise": {
+    "number": "VLO-SE4R03",
+    "status": "EM_ANALISE",
+    "color": "Lunar White",
+    "wheels": "aero Wheels",
+    "customer": {
+      "name": "Joao Silva",
+      "email": "joao@teste.com",
+      "phone": "(11) 99999-9999",
+      "cpf": "780.228.290-05"
+    },
+    "payment": "À Vista",
+    "totalPrice": "40000"
+  }
+}

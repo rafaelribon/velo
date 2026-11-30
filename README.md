@@ -40,6 +40,26 @@ Acesse: `http://localhost:8080`
 
 ---
 
+## Testes de consulta de pedidos
+
+Use um projeto Supabase dedicado a testes, com as migrações aplicadas, e configure
+a aplicação para acessar esse mesmo projeto. Defina `TEST_DATABASE_URL` com a
+connection string PostgreSQL desse banco, usando um usuário com permissão de
+inserir e excluir pedidos. Não utilize o banco de produção nem salve a senha no
+repositório.
+
+No PowerShell:
+
+```powershell
+$env:TEST_DATABASE_URL = 'postgresql://USUARIO:SENHA@HOST:PORTA/BANCO'
+npx playwright test pedidos.spec.ts
+```
+
+Inicie a aplicação em `http://localhost:5173` antes dos testes. Cada teste de
+status cria seu próprio pedido e o exclui ao terminar, inclusive em caso de falha.
+
+---
+
 ## Configuração do Supabase
 
 ### 1. Criar Projeto

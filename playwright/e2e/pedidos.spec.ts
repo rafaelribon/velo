@@ -1,6 +1,9 @@
 import { test, expect } from '../support/fixtures'
 import { generateOrderCode } from '../support/helpers'
 import { type OrderDetails } from '../support/actions/orderLockupActions'
+import { insertOrder, deleteOrderByNumber } from '../support/database/orderRepository'
+
+import testData from '../support/fixtures/orders.json' with { type: 'json' }
 
 
 
@@ -12,17 +15,12 @@ test.describe('Consulta de Pedido', () => {
 
   test('deve consultar um pedido aprovado', async ({ app }) => {
 
-    const order: OrderDetails = {
-      number: 'VLO-YFR4K2',
-      status: 'APROVADO',
-      color: 'Midnight Black',
-      wheels: 'aero Wheels',
-      customer: {
-        name: 'reererer ererer',
-        email: 'teste@teste.dev'
-      },
-      payment: 'À Vista'
-    }
+    const order: OrderDetails = testData.aprovado as OrderDetails
+
+
+    await deleteOrderByNumber(order.number)
+
+    await insertOrder(order)
 
     await app.orderLockup.searchOrder(order.number)
 
@@ -32,17 +30,11 @@ test.describe('Consulta de Pedido', () => {
 
   test('deve consultar um pedido reprovado', async ({ app }) => {
 
-    const order: OrderDetails = {
-      number: 'VLO-AGD94B',
-      status: 'REPROVADO',
-      color: 'Glacier Blue',
-      wheels: 'sport Wheels',
-      customer: {
-        name: 'Jose Silva',
-        email: 'teste@teste.com'
-      },
-      payment: 'À Vista'
-    }
+    const order: OrderDetails = testData.reprovado as OrderDetails
+
+     await deleteOrderByNumber(order.number)
+
+    await insertOrder(order)
 
     await app.orderLockup.searchOrder(order.number)
 
@@ -52,17 +44,11 @@ test.describe('Consulta de Pedido', () => {
 
   test('deve consultar um pedido em analise', async ({ app }) => {
 
-    const order: OrderDetails = {
-      number: 'VLO-59LGGY',
-      status: 'EM_ANALISE',
-      color: 'Glacier Blue',
-      wheels: 'aero Wheels',
-      customer: {
-        name: 'Joao  Silva ',
-        email: 'joao@teste.com'
-      },
-      payment: 'À Vista'
-    }
+    const order: OrderDetails = testData.emAnalise as OrderDetails
+
+      await deleteOrderByNumber(order.number)
+
+    await insertOrder(order)
 
     await app.orderLockup.searchOrder(order.number)
 

@@ -7,8 +7,9 @@ export type OrderDetails = {
     status: OrderStatus
     color: string
     wheels: string
-    customer: { name: string; email: string }
+    customer: { name: string; email: string; phone: string; cpf: string; }
     payment: string
+    totalPrice: string
 }
 
 export function createOrderLockupActions(page: Page) {
@@ -64,10 +65,10 @@ export function createOrderLockupActions(page: Page) {
             - paragraph: Loja de Retirada
             - paragraph
             - paragraph: Data do Pedido
-            - paragraph: /\\d+\\/\\d+\\/\\d+/
+            - paragraph: /^\\d{2}\\/\\d{2}\\/\\d{4}$/
             - heading "Pagamento" [level=4]
             - paragraph: ${order.payment}
-            - paragraph: /R\\$ \\d+\\.\\d+,\\d+/
+            - paragraph: R$ 40.000,00
         `)
         },
 
