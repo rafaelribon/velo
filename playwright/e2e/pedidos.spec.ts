@@ -1,6 +1,6 @@
 import { test, expect } from '../support/fixtures'
 import { generateOrderCode } from '../support/helpers'
-import { type OrderDetails } from '../support/actions/orderLockupActions'
+import { type OrderDetails } from '../support/actions/orderLookupActions'
 import { insertOrder, deleteOrderByNumber } from '../support/database/orderRepository'
 
 import testData from '../support/fixtures/orders.json' with { type: 'json' }
@@ -9,7 +9,7 @@ import testData from '../support/fixtures/orders.json' with { type: 'json' }
 
 test.describe('Consulta de Pedido', () => {
   test.beforeEach(async ({ app }) => {
-    await app.orderLockup.open()
+    await app.orderLookup.open()
     
   })
 
@@ -22,10 +22,10 @@ test.describe('Consulta de Pedido', () => {
 
     await insertOrder(order)
 
-    await app.orderLockup.searchOrder(order.number)
+    await app.orderLookup.searchOrder(order.number)
 
-    await app.orderLockup.validateOrderDetails(order)
-    await app.orderLockup.validateStatusBadge(order.status)
+    await app.orderLookup.validateOrderDetails(order)
+    await app.orderLookup.validateStatusBadge(order.status)
   })
 
   test('deve consultar um pedido reprovado', async ({ app }) => {
@@ -36,46 +36,46 @@ test.describe('Consulta de Pedido', () => {
 
     await insertOrder(order)
 
-    await app.orderLockup.searchOrder(order.number)
+    await app.orderLookup.searchOrder(order.number)
 
-    await app.orderLockup.validateOrderDetails(order)
-    await app.orderLockup.validateStatusBadge(order.status)
+    await app.orderLookup.validateOrderDetails(order)
+    await app.orderLookup.validateStatusBadge(order.status)
   })
 
   test('deve consultar um pedido em analise', async ({ app }) => {
 
-    const order: OrderDetails = testData.emAnalise as OrderDetails
+    const order: OrderDetails = testData.em_analise as OrderDetails
 
       await deleteOrderByNumber(order.number)
 
     await insertOrder(order)
 
-    await app.orderLockup.searchOrder(order.number)
+    await app.orderLookup.searchOrder(order.number)
 
-    await app.orderLockup.validateOrderDetails(order)
-    await app.orderLockup.validateStatusBadge(order.status)
+    await app.orderLookup.validateOrderDetails(order)
+    await app.orderLookup.validateStatusBadge(order.status)
   })
 
   test('deve exibir mensagem quando o pedido não é encontrado', async ({ app }) => {
     const order = generateOrderCode()
 
-    await app.orderLockup.searchOrder(order)
+    await app.orderLookup.searchOrder(order)
 
-    await app.orderLockup.validateOrderNotFound()
+    await app.orderLookup.validateOrderNotFound()
 })
 
 test('deve exibir mensagem quando o pedido esta fora do padrão', async ({ app }) => {
   const order = 'VLO-SD123456'
-  await app.orderLockup.searchOrder(order)
-  await app.orderLockup.validateOrderNotFound()
+  await app.orderLookup.searchOrder(order)
+  await app.orderLookup.validateOrderNotFound()
 })
 
 test('deve manter o botão de buscar desabilitado quando o campo está vazio ou preenchido com espacos', async ({ page , app }) => {
-  const button = app.orderLockup.elements.searchButton
+  const button = app.orderLookup.elements.searchButton
 
   await expect(button).toBeDisabled()
 
-  await app.orderLockup.elements.orderInput.fill('   ')
+  await app.orderLookup.elements.orderInput.fill('   ')
 
   await expect(button).toBeDisabled()
 
