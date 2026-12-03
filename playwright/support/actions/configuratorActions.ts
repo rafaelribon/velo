@@ -8,6 +8,8 @@ export function createConfiguratorActions(page: Page) {
       await page.goto('/configure')
     },
 
+
+  
     async selectColor(name: string) {
       await page.getByRole('button', { name }).click()
     },
