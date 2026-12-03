@@ -356,9 +356,13 @@ test.describe('Checkout', () => {
       await app.mock.creditAnalysis(300)
 
       // Arrange
-      await app.configurator.expectPrice(customer.totalPrice)
+       await app.configurator.expectPrice(customer.totalPrice)
       await app.configurator.finishConfigurator()
       await app.checkout.expectLoaded()
+      await app.checkout.fillCustomerlData(customer)
+      await app.checkout.selectStore(customer.store)
+      await app.checkout.selectPaymentMethod(customer.paymentMethod)
+
       await app.checkout.fillDownPayment(customer.downPayment)
       await app.checkout.acceptTerms()
       await app.checkout.submit()
