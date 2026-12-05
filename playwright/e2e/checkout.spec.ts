@@ -125,7 +125,7 @@ test.describe('Checkout', () => {
   test.describe('Pagamento e Confirmação', () => {
 
     test.beforeEach(async ({ app }) => {
-      await app.configurator.open()
+      await app.hero.open()
     })
 
     test('deve criar um pedido com sucesso para pagamento à vista', async ({ app }) => {
@@ -359,6 +359,10 @@ test.describe('Checkout', () => {
       await app.configurator.expectPrice(customer.totalPrice)
       await app.configurator.finishConfigurator()
       await app.checkout.expectLoaded()
+      await app.checkout.fillCustomerlData(customer)
+      await app.checkout.selectStore(customer.store)
+      await app.checkout.selectPaymentMethod(customer.paymentMethod)
+
       await app.checkout.fillDownPayment(customer.downPayment)
       await app.checkout.acceptTerms()
       await app.checkout.submit()
