@@ -52,6 +52,26 @@ e faça um novo deploy após publicar as alterações.
 O `vercel.json` encaminha as rotas da SPA para `/index.html`, permitindo
 acesso direto e refresh em rotas como `/order` sem retornar 404.
 
+### Preview da main
+
+O workflow [Vercel Preview](.github/workflows/vercel-preview.yml) faz o build
+no GitHub Actions e cria um preview no mesmo projeto Vercel a cada push na
+`main`, sem atualizar o domínio de produção. O deploy automático da `main`
+pela integração Git da Vercel permanece desabilitado em `vercel.json`.
+O workflow de testes é independente e não bloqueia o deploy.
+
+Antes do primeiro push, configure em **Settings → Secrets and variables →
+Actions** no GitHub os secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` e
+`VERCEL_PROJECT_ID`. Crie o token na Vercel, preferencialmente com acesso
+limitado ao projeto. Para obter os IDs, execute `yarn vercel link` localmente
+e consulte `orgId` e `projectId` em `.vercel/project.json`; não envie esse
+arquivo nem o token ao repositório.
+
+Configure as variáveis necessárias em **Settings → Environment Variables** da
+Vercel para o ambiente **Preview**, preferencialmente usando um Supabase
+separado de produção. A URL do preview aparece no log do passo **Build and
+deploy preview** no GitHub Actions.
+
 ---
 
 ## Testes unitários

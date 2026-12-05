@@ -29,10 +29,11 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'https://velo-rafaelribon.vercel.app/',
+    baseURL: 'https://velo-8te6zj8bc-rafael-ribon.vercel.app/',
 
     /* Keep the trace only for tests that fail. See https://playwright.dev/docs/trace-viewer */
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
 
   /* Configure projects for major browsers */

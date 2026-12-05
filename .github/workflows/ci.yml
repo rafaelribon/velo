@@ -8,6 +8,11 @@ on:
 
 env:
   NODE_VERSION: '24'
+  VERCEL_SCOPE: rafael-ribon
+  VERCEL_PROJECT_ID: prj_K33lSJBAAKCctrwx1tj5JutbXMnh
+  VERCEL_ORG_ID: team_AvUAiyB01oOGnQ7W26OtZAVY
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
 
 permissions:
   contents: read
@@ -37,3 +42,35 @@ jobs:
 
       - name: Run unit tests
         run: yarn test
+
+
+  build-and-deploy:
+    name: Build and Deploy Vercel
+    needs: unit-tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build Vercel
+        run: yarn vercel build --token $VERCEL_TOKEN
+
+      - name: Deploy Preview to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: yarn vercel deploy --prebuilt --target=preview --token $VERCEL_TOKEN --scope "$VERCEL_SCOPE"
