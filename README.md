@@ -28,6 +28,8 @@ Uma SPA (Single Page Application) que permite:
 
 ## Instalação
 
+Utilize Node.js 24.x, conforme definido em `engines.node` no `package.json`.
+
 ```bash
 # Instalar dependências
 npm install
@@ -37,6 +39,18 @@ npm run dev
 ```
 
 Acesse: `http://localhost:8080`
+
+---
+
+## Deploy na Vercel
+
+Utilize Node.js 24.x no build. O campo `engines.node` do `package.json` fixa
+essa versão para evitar incompatibilidades das dependências com Node.js 26.
+Em **Settings → Build and Deployment → Node.js Version**, selecione **24.x**
+e faça um novo deploy após publicar as alterações.
+
+O `vercel.json` encaminha as rotas da SPA para `/index.html`, permitindo
+acesso direto e refresh em rotas como `/order` sem retornar 404.
 
 ---
 
