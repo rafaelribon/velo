@@ -1,4 +1,4 @@
-# Executa os testes unitários a cada push na main.
+# Executa testes e publica um preview na Vercel a cada push na main.
 name: Continuous Integration
 
 on:
@@ -8,69 +8,88 @@ on:
 
 env:
   NODE_VERSION: '24'
-  VERCEL_SCOPE: rafael-ribon
-  VERCEL_PROJECT_ID: prj_K33lSJBAAKCctrwx1tj5JutbXMnh
-  VERCEL_ORG_ID: team_AvUAiyB01oOGnQ7W26OtZAVY
-  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
 
 permissions:
   contents: read
 
 jobs:
+  # Executa os testes antes de permitir o deploy.
   unit-tests:
     name: Unit Tests
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Obtém o código do repositório.
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
+      # 2. Configura a versão do Node.js.
       - name: Setup Node
         uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: false
 
+      # 3. Habilita a versão do Yarn usada pelo projeto.
       - name: Enable Corepack
         run: |
           corepack enable
           corepack prepare yarn@1.22.22 --activate
 
+      # 4. Instala as dependências conforme o yarn.lock.
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      # 5. Executa os testes unitários.
       - name: Run unit tests
         run: yarn test
 
-
+  # Publica somente após os testes unitários passarem.
   build-and-deploy:
     name: Build and Deploy Vercel
     needs: unit-tests
     runs-on: ubuntu-latest
+    env:
+      VERCEL_SCOPE: ${{ secrets.VERCEL_SCOPE }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
 
     steps:
+      # 1. Obtém o código do repositório.
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
+      # 2. Configura a versão do Node.js.
       - name: Setup Node
         uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: false
 
+      # 3. Habilita a versão do Yarn usada pelo projeto.
       - name: Enable Corepack
         run: |
           corepack enable
           corepack prepare yarn@1.22.22 --activate
 
+      # 4. Instala as dependências conforme o yarn.lock.
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Build Vercel
-        run: yarn vercel build --token $VERCEL_TOKEN
+      # 5. Obtém as configurações e variáveis de preview da Vercel.
+      - name: Pull Vercel Config
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: yarn vercel pull --yes --environment=preview --scope "$VERCEL_SCOPE"
 
+      # 6. Gera os arquivos do build.
+      - name: Build Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: yarn vercel build
+
+      # 7. Publica o build como preview, sem atualizar a produção.
       - name: Deploy Preview to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: yarn vercel deploy --prebuilt --target=preview --token $VERCEL_TOKEN --scope "$VERCEL_SCOPE"
+        run: yarn vercel deploy --prebuilt --environment=preview --scope "$VERCEL_SCOPE"
