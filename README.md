@@ -54,6 +54,14 @@ acesso direto e refresh em rotas como `/order` sem retornar 404.
 
 ---
 
+## Testes unitários
+
+Execute `yarn test` para rodar os testes unitários com Vitest, sem modo watch.
+O workflow [Continuous Integration](.github/workflows/ci.yml) executa esses
+testes a cada push na branch `main`, com Node.js 24 e Yarn 1.22.22.
+
+---
+
 ## Testes de consulta de pedidos
 
 Use um projeto Supabase dedicado a testes, com as migrações aplicadas, e configure
