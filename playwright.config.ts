@@ -29,11 +29,18 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'https://velo-8te6zj8bc-rafael-ribon.vercel.app/',
+    baseURL: process.env.BASE_URL || 'http://locahost:5173',
 
     /* Keep the trace only for tests that fail. See https://playwright.dev/docs/trace-viewer */
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    trace: 'on',
+
+    /* Tempo máximo para ações interativas como click() e fill() */
+    /* Quando o valor é 0, herda o limite do timeout geral do teste */
+    actionTimeout: 5_000,
+
+    /* Tempo máximo para navegações como goto() e waitForURL() */
+    /* Quando o valor é 0, herda o limite do timeout geral do teste */
+    navigationTimeout: 10_000,
   },
 
   /* Configure projects for major browsers */
