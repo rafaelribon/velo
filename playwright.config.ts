@@ -10,7 +10,15 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '.env') });
+const testEnvironment = process.env.TEST_ENV || 'preview';
+
+if (!['preview', 'production'].includes(testEnvironment)) {
+  throw new Error('TEST_ENV deve ser "preview" ou "production"');
+}
+
+dotenv.config({
+  path: path.resolve(__dirname, `.env.${testEnvironment}`),
+});
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -29,7 +37,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: process.env.BASE_URL || 'http://locahost:5173',
+    baseURL: process.env.BASE_URL || 'http://localhost:5173',
 
     /* Keep the trace only for tests that fail. See https://playwright.dev/docs/trace-viewer */
     trace: 'on',
@@ -82,9 +90,9 @@ export default defineConfig({
   ],
 
   /* Run your local dev server before starting the tests */
-  webServer: {
-    command: 'yarn dev',
+  webServer: process.env.BASE_URL ? undefined : {
+    command: `yarn dev:${testEnvironment}`,
     url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });

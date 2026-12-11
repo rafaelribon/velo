@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:preview": "vite --mode preview",
+    "dev:production": "vite --mode production",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",

@@ -52,53 +52,54 @@ e faça um novo deploy após publicar as alterações.
 O `vercel.json` encaminha as rotas da SPA para `/index.html`, permitindo
 acesso direto e refresh em rotas como `/order` sem retornar 404.
 
-### Preview da main
+### Pipeline da main
 
-O workflow [Vercel Preview](.github/workflows/vercel-preview.yml) faz o build
-no GitHub Actions e cria um preview no mesmo projeto Vercel a cada push na
-`main`, sem atualizar o domínio de produção. O deploy automático da `main`
-pela integração Git da Vercel permanece desabilitado em `vercel.json`.
-O workflow de testes é independente e não bloqueia o deploy.
+O workflow [Continuous Deployment](.github/workflows/cd.yml) executa testes
+unitários, cria um deploy Preview na Vercel e roda os testes E2E nesse deploy.
+A promoção para produção está temporariamente desativada.
 
 Antes do primeiro push, configure em **Settings → Secrets and variables →
-Actions** no GitHub os secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` e
-`VERCEL_PROJECT_ID`. Crie o token na Vercel, preferencialmente com acesso
+Actions** no GitHub os secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
+`VERCEL_PROJECT_ID`, `PREVIEW_DATABASE_URL` e `TD_TOKEN`.
+`PREVIEW_DATABASE_URL` deve conter a connection string PostgreSQL do banco
+Preview, com permissão para inserir e excluir pedidos de teste.
+Crie o token na Vercel, preferencialmente com acesso
 limitado ao projeto. Para obter os IDs, execute `yarn vercel link` localmente
 e consulte `orgId` e `projectId` em `.vercel/project.json`; não envie esse
 arquivo nem o token ao repositório.
 
 Configure as variáveis necessárias em **Settings → Environment Variables** da
 Vercel para o ambiente **Preview**, preferencialmente usando um Supabase
-separado de produção. A URL do preview aparece no log do passo **Build and
-deploy preview** no GitHub Actions.
+separado de produção, e as variáveis equivalentes de Production no ambiente
+**Production**. O pipeline valida o endereço e o bundle do Preview e só
+aceita uma conexão de banco identificada como Preview.
 
 ---
 
 ## Testes unitários
 
 Execute `yarn test` para rodar os testes unitários com Vitest, sem modo watch.
-O workflow [Continuous Integration](.github/workflows/ci.yml) executa esses
+O workflow [Continuous Deployment](.github/workflows/cd.yml) executa esses
 testes a cada push na branch `main`, com Node.js 24 e Yarn 1.22.22.
 
 ---
 
 ## Testes de consulta de pedidos
 
-Use um projeto Supabase dedicado a testes, com as migrações aplicadas, e configure
-a aplicação para acessar esse mesmo projeto. Defina `TEST_DATABASE_URL` com a
-connection string PostgreSQL desse banco, usando um usuário com permissão de
-inserir e excluir pedidos. Não utilize o banco de produção nem salve a senha no
-repositório.
+Use o Supabase Preview com as migrações aplicadas. No arquivo local ignorado
+`.env.preview`, defina as variáveis `VITE_SUPABASE_*` e `DATABASE_URL` com a
+connection string do banco Preview. Não utilize o banco de produção nem salve
+a senha no repositório. Para iniciar o front-end e executar o Playwright:
 
-No PowerShell:
-
-```powershell
-$env:TEST_DATABASE_URL = 'postgresql://USUARIO:SENHA@HOST:PORTA/BANCO'
-npx playwright test pedidos.spec.ts
+```bash
+yarn dev:preview --port 5174 --strictPort
+# Em outro terminal:
+TEST_ENV=preview BASE_URL=http://localhost:5174 yarn playwright test --workers=1
 ```
 
-Inicie a aplicação em `http://localhost:5173` antes dos testes. Cada teste de
-status cria seu próprio pedido e o exclui ao terminar, inclusive em caso de falha.
+Os testes criam e excluem pedidos no banco Preview e podem deixar registros de
+teste. Sem `BASE_URL`, o Playwright inicia o servidor local na porta 5173;
+ele não reutiliza um servidor já existente nessa porta.
 
 ---
 
