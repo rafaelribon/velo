@@ -4,33 +4,48 @@ import dotenv from 'dotenv';
 
 const previewRef = 'kngdpjoawcgunuepuabt';
 const productionRef = 'najqjxrkxzkkmvhbbtte';
-const previewUrl = `https://${previewRef}.supabase.co`;
 
 function fail(message) {
-  console.error(`Validação Preview: ${message}`);
+  console.error(`Validação Supabase: ${message}`);
   process.exit(1);
+}
+
+function getTarget() {
+  const environment = process.argv[3];
+  if (environment !== 'preview' && environment !== 'production') {
+    fail('ambiente deve ser preview ou production.');
+  }
+  return {
+    environment,
+    ref: environment === 'preview' ? previewRef : productionRef,
+    otherRef: environment === 'preview' ? productionRef : previewRef,
+  };
+}
+
+function readConfig(environment) {
+  try {
+    return dotenv.parse(readFileSync(`.vercel/.env.${environment}.local`));
+  } catch (error) {
+    fail(`não foi possível ler a configuração da Vercel (${error.code || 'erro de leitura'}).`);
+  }
 }
 
 switch (process.argv[2]) {
   case 'config': {
-    let config;
-    try {
-      config = dotenv.parse(readFileSync('.vercel/.env.preview.local'));
-    } catch (error) {
-      fail(`não foi possível ler a configuração da Vercel (${error.code || 'erro de leitura'}).`);
-    }
-
-    if (config.VITE_SUPABASE_URL !== previewUrl ||
-        config.VITE_SUPABASE_PROJECT_ID !== previewRef ||
+    const { environment, ref } = getTarget();
+    const config = readConfig(environment);
+    if (config.VITE_SUPABASE_URL !== `https://${ref}.supabase.co` ||
+        config.VITE_SUPABASE_PROJECT_ID !== ref ||
         !config.VITE_SUPABASE_PUBLISHABLE_KEY) {
-      fail('URL, project ID ou chave Preview inválidos ou ausentes.');
+      fail(`URL, project ID ou chave ${environment} inválidos ou ausentes.`);
     }
 
     for (const name of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PROJECT_ID', 'VITE_SUPABASE_PUBLISHABLE_KEY']) {
       if (process.env[name] !== undefined && process.env[name] !== config[name]) {
-        fail(`${name} no ambiente diverge da configuração Preview da Vercel.`);
+        fail(`${name} no ambiente diverge da configuração ${environment} da Vercel.`);
       }
     }
+    console.log(`Supabase alvo: ${environment}`);
     break;
   }
   case 'database': {
@@ -47,6 +62,7 @@ switch (process.argv[2]) {
     if (!['postgres:', 'postgresql:'].includes(url.protocol) || (!direct && !pooler)) {
       fail('DATABASE_URL não identifica o banco Preview.');
     }
+    console.log('Supabase alvo: preview');
     break;
   }
   case 'deployment': {
@@ -60,15 +76,12 @@ switch (process.argv[2]) {
         url.username || url.password || url.port) {
       fail('URL do deploy Preview não é válida para a Vercel.');
     }
+    console.log('URL do deploy Preview validada');
     break;
   }
   case 'bundle': {
-    let config;
-    try {
-      config = dotenv.parse(readFileSync('.vercel/.env.preview.local'));
-    } catch (error) {
-      fail(`não foi possível ler a configuração da Vercel (${error.code || 'erro de leitura'}).`);
-    }
+    const { environment, ref, otherRef } = getTarget();
+    const config = readConfig(environment);
     const files = [];
     function collect(directory) {
       for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -84,16 +97,15 @@ switch (process.argv[2]) {
     }
     const content = files.map(file => readFileSync(file, 'utf8')).join('\n');
     const refs = new Set(content.match(/[a-z]{20}\.supabase\.co/g) || []);
-    if (refs.size !== 1 || !refs.has(`${previewRef}.supabase.co`) ||
-        content.includes(productionRef) ||
+    if (refs.size !== 1 || !refs.has(`${ref}.supabase.co`) ||
+        content.includes(otherRef) ||
         !config.VITE_SUPABASE_PUBLISHABLE_KEY ||
         !content.includes(config.VITE_SUPABASE_PUBLISHABLE_KEY)) {
-      fail('bundle não corresponde exclusivamente ao Supabase Preview.');
+      fail(`bundle não corresponde exclusivamente ao Supabase ${environment}.`);
     }
+    console.log(`Supabase alvo: ${environment}`);
     break;
   }
   default:
-    fail('uso: node scripts/check-preview.mjs config|database|deployment|bundle');
+    fail('uso: node scripts/check-supabase.mjs config|bundle preview|production, ou database|deployment');
 }
-
-console.log('Supabase alvo: Preview');

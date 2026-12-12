@@ -56,11 +56,15 @@ acesso direto e refresh em rotas como `/order` sem retornar 404.
 
 O workflow [Continuous Deployment](.github/workflows/cd.yml) executa testes
 unitários, cria um deploy Preview na Vercel e roda os testes E2E nesse deploy.
-A promoção para produção está temporariamente desativada.
+Se os testes passarem, gera um novo build do mesmo commit com as variáveis de
+Production e o publica somente após validar que o bundle aponta para o
+Supabase Production. O envio ao TestDino está temporariamente desativado; o
+relatório do Playwright continua disponível nos artefatos do GitHub Actions.
 
 Antes do primeiro push, configure em **Settings → Secrets and variables →
 Actions** no GitHub os secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
-`VERCEL_PROJECT_ID`, `PREVIEW_DATABASE_URL` e `TD_TOKEN`.
+`VERCEL_PROJECT_ID` e `PREVIEW_DATABASE_URL`. Para reativar o TestDino, também
+é necessário configurar o secret `TD_TOKEN`.
 `PREVIEW_DATABASE_URL` deve conter a connection string PostgreSQL do banco
 Preview, com permissão para inserir e excluir pedidos de teste.
 Crie o token na Vercel, preferencialmente com acesso
@@ -71,8 +75,8 @@ arquivo nem o token ao repositório.
 Configure as variáveis necessárias em **Settings → Environment Variables** da
 Vercel para o ambiente **Preview**, preferencialmente usando um Supabase
 separado de produção, e as variáveis equivalentes de Production no ambiente
-**Production**. O pipeline valida o endereço e o bundle do Preview e só
-aceita uma conexão de banco identificada como Preview.
+**Production**. O pipeline valida as configurações e os bundles de ambos os
+ambientes e só aceita uma conexão de testes identificada como Preview.
 
 ---
 
